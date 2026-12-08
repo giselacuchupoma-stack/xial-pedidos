@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seguimiento de pedidos | XIAL</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="lectura-pdf/pdfjs.js" defer></script>
+  <script src="leer-agencia.js" defer></script>
+  <script src="pedidos.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span><span>XIAL <strong>Pedidos</strong></span></div>
+      <span class="organization">Corporación Xial SAC</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro orders-intro">
+      <h1>Seguimiento de pedidos</h1>
+    </section>
+    <nav class="order-nav" aria-label="Vistas de pedidos">
+      <button id="ver-dashboard-pedidos" class="primary" type="button" aria-controls="dashboard-pedidos" aria-current="page">Dashboard</button>
+      <button id="nuevo-pedido" class="secondary" type="button" aria-controls="pedido-nuevo-vista">Registrar pedidos</button>
+      <button id="ver-estado-pedidos" class="secondary" type="button" aria-controls="lista-pedidos">Estado de pedidos</button>
+    </nav>
+    <p id="pedidos-error" class="error" role="alert" hidden></p>
+    <p id="pedidos-aviso" class="field-note" role="status"></p>
+    <section id="dashboard-pedidos" aria-labelledby="dashboard-titulo">
+      <div class="orders-header">
+        <h2 id="dashboard-titulo" tabindex="-1">Pedidos por tipo de envío</h2>
+        <button id="cargar-ejemplos" class="secondary" type="button" disabled>Cargar pedidos ficticios</button>
+      </div>
+      <div class="dashboard" id="dashboard-grupos"></div>
+    </section>
+    <section class="panel" id="lista-pedidos" aria-labelledby="lista-titulo" hidden>
+      <div class="orders-header">
+        <h2 id="lista-titulo" tabindex="-1">Estado de pedidos</h2>
+      </div>
+      <div class="orders-filters">
+        <div><label for="pedido-buscar">Buscar por referencia, cliente o destino</label><input id="pedido-buscar" type="search"></div>
+        <div><label for="pedido-filtro-tipo">Tipo de pedido</label><select id="pedido-filtro-tipo"><option value="">Todos los tipos</option></select></div>
+        <div><label for="pedido-filtro-envio">Tipo de envío</label><select id="pedido-filtro-envio"><option value="">Todos los envíos</option></select></div>
+        <div><label for="pedido-filtro-estado">Estado</label><select id="pedido-filtro-estado"><option value="">Todos los estados</option></select></div>
+      </div>
+      <p id="pedido-resultado" class="field-note"></p>
+      <div class="table-wrap orders-table" id="pedido-tabla" tabindex="0" role="region" aria-labelledby="lista-titulo" hidden>
+        <table>
+          <thead><tr><th scope="col">Referencia</th><th scope="col">Cliente</th><th scope="col">Tipo de pedido</th><th scope="col">Tipo de envío</th><th scope="col">Compromiso</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+          <tbody id="pedido-filas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel page-form" id="pedido-nuevo-vista" aria-labelledby="pedido-nuevo-titulo" hidden>
+      <div class="orders-header"><h2 id="pedido-nuevo-titulo" tabindex="-1">Nuevo pedido</h2></div>
+      <form id="pedido-form">
+        <div class="fields">
+          <div><label for="pedido-referencia">Número o referencia del pedido</label><input id="pedido-referencia" required maxlength="60"></div>
+          <div><label for="pedido-cliente">Cliente</label><input id="pedido-cliente" required maxlength="120"></div>
+          <div><label for="pedido-documento">Documento del destinatario <span>(opcional)</span></label><input id="pedido-documento" inputmode="numeric" maxlength="20"></div>
+          <div><label for="pedido-llegada">Punto de llegada de la guía <span>(opcional)</span></label><input id="pedido-llegada" maxlength="400"></div>
+          <div><label for="pedido-tipo">Tipo de pedido</label><select id="pedido-tipo" required><option value="">Selecciona un tipo</option></select></div>
+          <div><label for="pedido-compromiso">Fecha y hora de compromiso <span>(Lima)</span></label><input id="pedido-compromiso" type="datetime-local"></div>
+          <div><label for="pedido-envio">Tipo de envío</label><select id="pedido-envio" required><option value="">Selecciona un tipo de envío</option></select></div>
+          <div id="pedido-destino-campo" hidden><label id="pedido-destino-etiqueta" for="pedido-destino">Destino</label><input id="pedido-destino" maxlength="200"></div>
+          <div class="full"><label for="pedido-notas">Detalle del pedido <span>(opcional)</span></label><textarea id="pedido-notas" rows="3" maxlength="1500"></textarea></div>
+          <div class="full">
+            <label for="pedido-archivos">Guías, fotos o PDF <span>(opcional)</span></label>
+            <input id="pedido-archivos" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple aria-describedby="pedido-archivos-ayuda">
+            <p class="field-note" id="pedido-archivos-ayuda">Adjunta una guía o enfoca este recuadro y pega una captura con Ctrl+V. Procura que se vean completos el destinatario y el punto de llegada. Hasta 10 MB por archivo.</p>
+            <div id="pedido-pegar-captura" class="order-paste" tabindex="0" aria-describedby="pedido-archivos-ayuda">Pegar captura de la guía aquí</div>
+            <button id="pedido-escanear" class="secondary" type="button" disabled>Escanear adjuntos</button>
+            <p class="field-note" id="pedido-lectura-agencia" role="status"></p>
+            <details id="pedido-texto-lectura" hidden><summary>Ver texto reconocido</summary><pre id="pedido-texto-extraido" class="order-scan-text"></pre></details>
+          </div>
+        </div>
+        <p id="pedido-form-error" class="error" role="alert" hidden></p>
+        <div class="actions"><button class="primary" id="pedido-guardar" type="submit" disabled>Registrar pedido</button></div>
+      </form>
+    </section>
+
+    <section class="panel" id="pedido-detalle-vista" aria-labelledby="pedido-detalle-titulo" hidden>
+      <div class="orders-header"><h2 id="pedido-detalle-titulo" tabindex="-1">Detalle del pedido</h2><button class="secondary" id="pedido-volver-detalle" type="button">Volver a pedidos</button></div>
+      <dl class="order-facts" id="pedido-datos"></dl>
+      <div class="dashboard">
+        <div>
+          <h3>Actualizar atención</h3>
+          <form id="pedido-actualizar-form" class="order-update">
+            <div><label for="pedido-estado">Estado</label><select id="pedido-estado" required></select></div>
+            <div><label for="pedido-seguimiento-nota">Nota de seguimiento <span>(opcional)</span></label><textarea id="pedido-seguimiento-nota" rows="2" maxlength="1000"></textarea></div>
+            <div><label for="pedido-evidencia">Agregar fotos o PDF <span>(opcional)</span></label><input id="pedido-evidencia" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple aria-describedby="pedido-evidencia-ayuda"><p class="field-note" id="pedido-evidencia-ayuda">JPG, PNG, WebP o PDF. Hasta 10 MB por archivo.</p></div>
+            <p id="pedido-actualizar-error" class="error" role="alert" hidden></p>
+            <button class="primary" id="pedido-actualizar" type="submit">Guardar seguimiento</button>
+          </form>
+        </div>
+        <div>
+          <h3>Archivos adjuntos</h3>
+          <ul class="order-attachments" id="pedido-adjuntos"></ul>
+          <h3>Historial de atención</h3>
+          <ol class="order-list" id="pedido-eventos"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><p>Proyecto académico. Usa datos ficticios en la demostración.</p><p>Los pedidos y archivos se guardan en este navegador.</p></footer>
+</body>
+</html>
