@@ -816,4 +816,72 @@ async function iniciar() {
   }
 }
 
-iniciar();
+// Credenciales públicas y ficticias. Este flujo solo simula el inicio de sesión.
+const cuentaDocente = { usuario: "docente", clave: "XialDemo2026" };
+const claveSesionDemo = "xial-pedidos-acceso-docente";
+const formularioAcceso = porId("acceso-form");
+const campoUsuario = porId("acceso-usuario");
+const campoClave = porId("acceso-clave");
+const botonVerClave = porId("acceso-ver-clave");
+let cargaAplicacion;
+
+function mostrarAcceso(activo, enfocar = false) {
+  porId("vista-acceso").hidden = activo;
+  porId("vista-aplicacion").hidden = !activo;
+  if (activo) {
+    if (!cargaAplicacion) cargaAplicacion = iniciar();
+    if (enfocar) porId("dashboard-titulo").focus();
+  } else if (enfocar) {
+    porId("acceso-titulo").focus();
+  }
+}
+
+function mostrarClave(visible) {
+  campoClave.type = visible ? "text" : "password";
+  botonVerClave.textContent = visible ? "Ocultar" : "Mostrar";
+  botonVerClave.setAttribute("aria-pressed", String(visible));
+}
+
+function leerSesionDemo() {
+  try {
+    return sessionStorage.getItem(claveSesionDemo) === cuentaDocente.usuario;
+  } catch {
+    return false;
+  }
+}
+
+function guardarSesionDemo(activa) {
+  try {
+    if (activa) sessionStorage.setItem(claveSesionDemo, cuentaDocente.usuario);
+    else sessionStorage.removeItem(claveSesionDemo);
+  } catch {
+    // Se puede usar la demostración aunque el navegador bloquee el estado de la sesión.
+  }
+}
+
+porId("acceso-ejemplo-usuario").textContent = cuentaDocente.usuario;
+porId("acceso-ejemplo-clave").textContent = cuentaDocente.clave;
+botonVerClave.addEventListener("click", () => mostrarClave(campoClave.type === "password"));
+formularioAcceso.addEventListener("input", () => mostrarError("acceso-error"));
+formularioAcceso.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  if (campoUsuario.value.trim().toLowerCase() !== cuentaDocente.usuario || campoClave.value !== cuentaDocente.clave) {
+    mostrarError("acceso-error", "Usuario o contraseña incorrectos. Usa la cuenta de demostración indicada.");
+    campoClave.focus();
+    return;
+  }
+  guardarSesionDemo(true);
+  formularioAcceso.reset();
+  mostrarError("acceso-error");
+  mostrarClave(false);
+  mostrarVista("dashboard-pedidos");
+  mostrarAcceso(true, true);
+});
+
+porId("cerrar-acceso").addEventListener("click", () => {
+  guardarSesionDemo(false);
+  mostrarVista("dashboard-pedidos");
+  mostrarAcceso(false, true);
+});
+
+mostrarAcceso(leerSesionDemo());

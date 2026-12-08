@@ -13,9 +13,10 @@ Aplicación web de Corporación Xial SAC para registrar pedidos por cliente y se
 ## Ejecutar la demostración
 
 1. Abre `index.html` en un navegador actualizado.
-2. En **Dashboard**, pulsa **Cargar pedidos ficticios**. Se incluyen tres pedidos de ejemplo. Puedes pulsar el botón otra vez sin duplicarlos.
-3. En **Registrar pedidos**, ingresa datos ficticios. Para probar el lector, adjunta una guía ficticia o pega una captura en el recuadro indicado. Usa **Ver texto reconocido** para revisar la lectura.
-4. En **Estado de pedidos**, abre **Ver detalle** para actualizar la atención o revisar e imprimir un adjunto.
+2. Ingresa con el usuario ficticio `docente` y la contraseña `XialDemo2026`. La sesión se mantiene al recargar la pestaña y finaliza con **Cerrar sesión**. El acceso es una simulación pública y no protege datos reales.
+3. En **Dashboard**, pulsa **Cargar pedidos ficticios**. Se incluyen tres pedidos de ejemplo. Puedes pulsar el botón otra vez sin duplicarlos.
+4. En **Registrar pedidos**, ingresa datos ficticios. Para probar el lector, adjunta una guía ficticia o pega una captura en el recuadro indicado. Usa **Ver texto reconocido** para revisar la lectura.
+5. En **Estado de pedidos**, abre **Ver detalle** para actualizar la atención o revisar e imprimir un adjunto.
 
 ## Publicar en GitHub Pages
 

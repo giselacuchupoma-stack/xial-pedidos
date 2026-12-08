@@ -10,10 +10,46 @@
   <script src="pedidos.js" defer></script>
 </head>
 <body>
+  <main id="vista-acceso" class="access-layout" aria-labelledby="acceso-titulo">
+    <aside class="access-brand">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span><span>XIAL <strong>Pedidos</strong></span></div>
+      <div>
+        <p class="eyebrow">Proyecto académico · UNMSM</p>
+        <h1>Seguimiento de pedidos</h1>
+        <p>Consulta el estado de los pedidos de tienda y agencia y revisa sus guías de entrega.</p>
+      </div>
+    </aside>
+    <section class="panel access-card">
+      <h2 id="acceso-titulo" tabindex="-1">Inicio de sesión</h2>
+      <p class="muted">Ingresa con la cuenta ficticia para la demostración docente.</p>
+      <form id="acceso-form" class="access-form">
+        <div><label for="acceso-usuario">Usuario</label><input id="acceso-usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+        <div>
+          <label for="acceso-clave">Contraseña</label>
+          <div class="access-password">
+            <input id="acceso-clave" type="password" autocomplete="current-password" required>
+            <button class="secondary" id="acceso-ver-clave" type="button" aria-controls="acceso-clave" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <p class="error" id="acceso-error" role="alert" hidden></p>
+        <button class="primary" type="submit">Ingresar</button>
+      </form>
+      <div class="access-example">
+        <h3>Cuenta de demostración</h3>
+        <p>Usuario <code id="acceso-ejemplo-usuario"></code></p>
+        <p>Contraseña <code id="acceso-ejemplo-clave"></code></p>
+        <p class="field-note">Acceso simulado para el proyecto académico. Usa únicamente datos ficticios.</p>
+      </div>
+    </section>
+  </main>
+  <div id="vista-aplicacion" hidden>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span><span>XIAL <strong>Pedidos</strong></span></div>
-      <span class="organization">Corporación Xial SAC</span>
+      <div class="access-account">
+        <span class="organization">Docente · Demostración</span>
+        <button id="cerrar-acceso" class="secondary" type="button">Cerrar sesión</button>
+      </div>
     </div>
   </header>
   <main class="wrap">
@@ -105,5 +141,6 @@
     </section>
   </main>
   <footer class="wrap footer"><p>Proyecto académico. Usa datos ficticios en la demostración.</p><p>Los pedidos y archivos se guardan en este navegador.</p></footer>
+  </div>
 </body>
 </html>
